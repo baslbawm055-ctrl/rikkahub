@@ -20,6 +20,8 @@ class RootfsInstaller(
         root: String,
         url: String,
         onProgress: (RootfsInstallProgress) -> Unit = {},
+        /** 下载完成后校验的 SHA-256 (十六进制, 大小写不敏感); null 时不校验 */
+        expectedSha256: String? = null,
     ) {
         require(url.isNotBlank()) { "Rootfs download url is required" }
         manager.ensureWorkspace(root)
@@ -33,6 +35,7 @@ class RootfsInstaller(
             stagingDir.deleteRecursively()
             stagingDir.mkdirs()
             download(url, archive, onProgress)
+            requireArchiveDigest(archive, expectedSha256)
             extractTar(archive, stagingDir, format, onProgress)
             linuxDir.deleteRecursively()
             require(stagingDir.renameTo(linuxDir)) {
@@ -44,6 +47,33 @@ class RootfsInstaller(
             archive.delete()
             stagingDir.deleteRecursively()
         }
+    }
+
+    /**
+     * 校验下载产物; 不匹配时先删除文件再报错, 避免用不完整或被替换的归档覆盖现有 Rootfs。
+     */
+    private fun requireArchiveDigest(archive: File, expectedSha256: String?) {
+        val expected = expectedSha256?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() } ?: return
+        require(SHA256_REGEX.matches(expected)) { "Invalid rootfs SHA-256: $expectedSha256" }
+        val actual = archive.sha256Hex()
+        if (actual != expected) {
+            archive.delete()
+            error("Rootfs SHA-256 mismatch: expected $expected, got $actual")
+        }
+    }
+
+    private fun File.sha256Hex(): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        inputStream().use { input ->
+            val buffer = ByteArray(BUFFER_SIZE)
+            while (true) {
+                checkInterrupted()
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     private fun download(
@@ -414,5 +444,6 @@ class RootfsInstaller(
         private const val PROGRESS_STEP_BYTES = 512 * 1024
         private const val CONNECT_TIMEOUT_MS = 30_000
         private const val READ_TIMEOUT_MS = 60_000
+        private val SHA256_REGEX = Regex("[0-9a-f]{64}")
     }
 }

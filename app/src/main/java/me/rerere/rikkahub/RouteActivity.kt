@@ -108,6 +108,8 @@ import me.rerere.rikkahub.ui.pages.favorite.FavoritePage
 import me.rerere.rikkahub.ui.pages.history.HistoryPage
 import me.rerere.rikkahub.ui.pages.imggen.ImageGenPage
 import me.rerere.rikkahub.ui.pages.log.LogPage
+import me.rerere.rikkahub.ui.pages.opencode.OpenCodeChatPage
+import me.rerere.rikkahub.ui.pages.opencode.OpenCodePage
 import me.rerere.rikkahub.ui.pages.mediacreation.MediaCreationPage
 import me.rerere.rikkahub.ui.pages.mediacreation.MediaCreationSessionsPage
 import me.rerere.rikkahub.ui.pages.search.SearchPage
@@ -574,6 +576,14 @@ class RouteActivity : ComponentActivity() {
                                 WorkspaceDetailPage(key.id)
                             }
 
+                            entry<Screen.OpenCode> {
+                                OpenCodePage()
+                            }
+
+                            entry<Screen.OpenCodeChat> { key ->
+                                OpenCodeChatPage(key.sessionId)
+                            }
+
                             entry<Screen.WorkspaceTerminal> { key ->
                                 WorkspaceTerminalPage(key.id)
                             }
@@ -824,6 +834,13 @@ sealed interface Screen : NavKey {
 
     @Serializable
     data class WorkspaceFileEditor(val id: String, val area: String, val path: String) : Screen
+
+    @Serializable
+    data object OpenCode : Screen
+
+    /** [sessionId] 为 null 时新建会话 */
+    @Serializable
+    data class OpenCodeChat(val sessionId: String? = null) : Screen
 
     @Serializable
     data class SkillDetail(val skillName: String) : Screen
