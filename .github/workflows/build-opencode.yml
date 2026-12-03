@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -93,3 +93,18 @@ jobs:
           name: rikkahub-opencode-debug
           path: app/build/outputs/apk/github/debug/*.apk
           if-no-files-found: error
+
+      # 发布为固定 tag 的 prerelease，手机浏览器无需登录即可直接下载安装
+      - name: Publish prerelease
+        if: success()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: opencode-debug-latest
+          name: OpenCode debug build
+          prerelease: true
+          body: |
+            RikkaHub 3.3.1 + OpenCode runtime/chat (debug, commit `${{ github.sha }}`)
+
+            > debug 签名，安装前需允许「安装未知应用」。
+          files: |
+            app/build/outputs/apk/github/debug/*.apk
