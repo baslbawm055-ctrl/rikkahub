@@ -1942,7 +1942,7 @@
   <string name="opencode_status_installing">Installing…</string>
   <string name="opencode_status_installed">Installed</string>
   <string name="opencode_status_starting">Starting…</string>
-  <string name="opencode_status_running">Running on port %1$d</string>
+  <string name="opencode_status_running">Running</string>
   <string name="opencode_status_stopped">Stopped</string>
   <string name="opencode_status_error">Error</string>
   <string name="opencode_status_detail_idle">Ready to install</string>

@@ -443,7 +443,7 @@ private fun runtimeStatusTitle(state: OpenCodeUiState): String {
         is OpenCodeRuntimeState.Installing -> stringResource(R.string.opencode_status_installing)
         is OpenCodeRuntimeState.Installed -> stringResource(R.string.opencode_status_installed)
         OpenCodeRuntimeState.Starting -> stringResource(R.string.opencode_status_starting)
-        is OpenCodeRuntimeState.Running -> stringResource(R.string.opencode_status_running, runtime.port)
+        is OpenCodeRuntimeState.Running -> stringResource(R.string.opencode_status_running)
         is OpenCodeRuntimeState.Stopped -> stringResource(R.string.opencode_status_stopped)
         is OpenCodeRuntimeState.Error -> stringResource(R.string.opencode_status_error)
     }
